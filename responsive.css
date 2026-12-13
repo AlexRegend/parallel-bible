@@ -1,0 +1,250 @@
+/* Keep scrolling local to the cover, passage, and editor as browser bars move. */
+@media (max-width:759px) {
+  :root {
+    --bar:60px;
+    --nav:56px;
+    --edge:clamp(8px,3vw,18px);
+    --safe-bottom:env(safe-area-inset-bottom,0px);
+    -webkit-text-size-adjust:100%;
+    text-size-adjust:100%;
+  }
+  body:not(.credits) {height:100dvh}
+  button,select,.ref {touch-action:manipulation}
+  #bar {
+    grid-template-columns:auto minmax(0,1fr) auto;
+    gap:8px;
+    padding-inline:var(--edge);
+  }
+  #home {gap:6px}
+  #home .icon {width:32px}
+  .tools,.tools #saved,.tools #chapterNotes {gap:0;padding:0}
+  .tools i,#searchForm kbd {display:none}
+  .tools button {min-width:40px;height:42px}
+  #info {margin-right:0}
+  #finder {min-width:0;max-width:420px}
+  #searchForm {height:40px;gap:8px;padding-inline:10px}
+  #clear {min-width:28px;height:100%}
+  #query,.scope select,.field {font-size:16px}
+  #suggest {
+    position:fixed;
+    top:calc(var(--bar) + 3px);
+    width:min(460px,100vw - 16px);
+    max-width:none;
+    max-height:calc(100dvh - var(--bar) - 12px - var(--safe-bottom));
+  }
+  .scope {padding:9px;gap:6px;flex:none}
+  .scope select {flex:1 1 0;padding:6px;min-height:37px;text-overflow:ellipsis}
+  #matches {min-height:0;max-height:64dvh}
+  .example {min-height:35px}
+
+  #cover {
+    padding:clamp(12px,2.5dvh,26px) var(--edge) max(8dvh,var(--safe-bottom));
+    overscroll-behavior:contain;
+  }
+  .front {flex:none}
+  .front .star {height:clamp(38px,7.6dvh,78px);margin-bottom:1.6dvh}
+  h1 {font-size:clamp(38px,min(14vw,8.8dvh),72px);margin:6px 0 2px;max-width:100%}
+  #book span {min-width:0;padding-inline:21px;text-wrap:balance;hyphens:auto;overflow-wrap:anywhere}
+  #book .icon {width:19px;top:calc(50% - 8px)}
+  #chapter {font-size:clamp(21px,3.1dvh,26px)}
+  .choose {margin-top:clamp(16px,3.6dvh,34px)}
+  .divider {font-size:15px;gap:12px}
+  .divider::before,.divider::after {width:clamp(40px,13vw,80px)}
+  .chips {gap:8px;margin-top:14px}
+  .chip-row {display:contents}
+  #choices,.translations .chips {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    width:min(100%,425px);
+    margin-inline:auto;
+  }
+  .chip {
+    font-size:clamp(12px,3.65vw,14px);
+    min-height:clamp(38px,5.5dvh,45px);
+    gap:5px;
+    padding:6px 5px;
+  }
+  .chip .icon {width:15px}
+  #start,#resume {margin-top:clamp(16px,3.1dvh,30px);max-width:100%;padding-inline:17px}
+
+  /* Leave space for both arrows and the chapter even with a long book name. */
+  .controls {grid-template-columns:auto minmax(0,1fr) auto;padding-inline:var(--edge);gap:4px}
+  .controls .tool {padding:6px 8px;gap:5px}
+  .controls .chapter-nav {min-width:0;gap:3px;font-size:clamp(17px,4.8vw,22px)}
+  .controls .chapter-nav button {padding-inline:3px;gap:3px}
+  .controls .chapter-nav [data-move] {width:34px;margin:0;flex:none}
+  .controls .chapter-nav em,#readChapter {flex:none}
+  #readBook {max-width:none}
+  :root:is([data-theme=night],[data-theme=paper]) body:not(.home):not(.focus) #reader::before {
+    background-size:auto,auto,100% max(250px,50vw);
+  }
+
+  /* Two columns fit a phone at the default type size. Larger sets pan as one
+     grid, so aligned verses and their sticky headers cannot drift apart. */
+  #reading {min-width:0;scroll-padding-top:50px}
+  #text {
+    --left:clamp(4px,1.2vw,9px);
+    --right:26px;
+    min-width:calc(var(--count) * max(141px,7 * var(--size)) + var(--left) + var(--right));
+    padding:0 var(--right) calc(30px + var(--safe-bottom)) var(--left);
+  }
+  #text[data-count="1"] {min-width:0}
+  .labels {min-height:46px}
+  .labels::before {inset:0 calc(-1 * var(--right)) 0 calc(-1 * var(--left))}
+  .column {min-width:0;gap:3px;letter-spacing:0;font-size:clamp(12px,3.1vw,14px);text-align:center}
+  .column span {white-space:normal;line-height:1.2;overflow-wrap:anywhere}
+  .column>.icon {width:13px}
+  .column button {width:27px;height:36px;opacity:.85}
+  .column button .icon {opacity:1}
+  .cell {padding:12px clamp(8px,2vw,14px);-webkit-hyphens:auto;hyphens:auto}
+  .ref {font-size:12px;margin-inline-end:.5em;padding-block:4px}
+  .flag {right:-26px;width:26px;top:9px;opacity:.38}
+  .flag .icon {width:16px}
+  .end {padding-top:20px;gap:10px}
+  .end button {padding-inline:2px;font-size:18px}
+  .end .star {width:60px}
+  .message {padding:10px;margin:18px auto}
+  body.focus #exitFocus {right:0;top:6px;width:29px;height:36px}
+  body.focus #text {--right:30px}
+  body.noting.focus #exitFocus {left:2px;right:auto}
+  body.noting.focus .pager {padding-left:20px}
+
+  /* Narrow sheets share the same touch sizes as the cover. */
+  #sheet {max-height:calc(100dvh - 24px - var(--safe-bottom));border-radius:16px}
+  #sheet>header {padding:12px 12px 12px 17px;gap:6px}
+  #dialogTitle {font-size:clamp(23px,5.9vw,28px);overflow-wrap:anywhere}
+  #dismiss {width:38px;height:38px;flex:none}
+  #body {padding:0 15px 18px}
+  #body .eyebrow {margin-top:16px}
+  .book-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .book-grid button {min-height:41px;padding:7px 5px;font-size:clamp(16px,4.5vw,19px);hyphens:auto;overflow-wrap:anywhere}
+  .numbers {grid-template-columns:repeat(auto-fill,minmax(39px,1fr));gap:6px}
+  .between {gap:6px}
+  .between .primary {padding:11px 14px;gap:7px;flex:none}
+  .segments button {min-height:39px;gap:4px;font-size:13px}
+  .segments [data-value=old] {font-size:15px}
+  .sample,.annotation blockquote,.result strong {overflow-wrap:anywhere}
+  .annotation blockquote {max-height:26dvh}
+  .actions {gap:4px}
+  .sources iframe {height:64dvh}
+  #toast {width:max-content;max-width:92vw;bottom:calc(18px + var(--safe-bottom));pointer-events:none}
+
+  /* The same editor is also usable beside a single translation in landscape. */
+  .noting #spread {--inset:12px;--head:46px}
+  .noting #text[data-count] {padding-bottom:22px}
+  .noting .pager {gap:4px;min-height:var(--head)}
+  .translation-name {gap:5px}
+  .translation-name small {padding-left:5px}
+  #notePane {min-height:0;overflow:auto;overscroll-behavior:contain;container-type:inline-size}
+  #notePane header {gap:5px}
+  #chapterTitle {font-size:19px}
+  .note-tools [data-format] {display:inline-flex;width:31px;height:36px}
+  #chapterText {font-size:max(16px,var(--size));min-height:62px;padding:9px 1px 16px}
+  #chapterAlert {padding:5px 6px;margin-top:5px;font-size:13px;overflow-wrap:anywhere}
+  #notePane footer {
+    min-height:0;flex:none;flex-wrap:wrap;gap:4px 8px;
+    padding:6px 0 max(6px,var(--safe-bottom));
+  }
+  #notePane footer>div:first-child {min-width:0;flex:1 1 132px}
+  #chapterPath {gap:4px;overflow-wrap:anywhere}
+  #notePane .note-actions {display:flex;flex:auto;align-items:center;gap:5px}
+  #notePane .note-actions button {min-height:36px;padding:7px;font-size:13px;white-space:nowrap}
+  #notePane #downloadChapter {min-width:34px}
+  #notePane #saveChapter {margin-left:auto;padding-inline:12px}
+  @container (max-width:355px) {
+    #notePane footer>div:first-child {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-basis:100%}
+    #chapterStatus {margin:0;text-align:right;line-height:1.2}
+    #chapterPath {line-height:1.2}
+  }
+  @container (max-width:285px) {
+    .note-tools [data-format] {width:25px}
+    #chapterTitle {font-size:17px}
+    #notePane .note-actions button {padding-inline:4px}
+    #notePane #saveChapter {padding-inline:7px}
+  }
+}
+
+@media (max-width:600px) and (orientation:portrait) {
+  :root {--bar:98px}
+  #bar {
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:48px 40px;
+    gap:0 6px;
+    align-content:start;
+  }
+  #home {font-size:clamp(14px,4.1vw,19px);white-space:normal;text-align:left;line-height:1.04;letter-spacing:-.3px}
+  #home span {display:block}
+  #home .icon {width:clamp(25px,8.2vw,35px)}
+  .tools {grid-row:1;grid-column:2}
+  .tools button {min-width:clamp(34px,10.5vw,44px)}
+  #finder {grid-column:1/-1;max-width:none}
+  .noting #spread {grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
+  #notePane {border-left:none;border-top:1px solid var(--stroke)}
+
+  /* Blend the complete shoreline into a taller sky on a phone. */
+  body.home::before {background-size:cover}
+  :root[data-theme=paper] body.home::before {
+    background-image:linear-gradient(#fbf2dcaa,transparent 32%),var(--landscape);
+  }
+  :root:is([data-theme=night],[data-theme=paper],[data-theme=fire]) body.home::after {
+    top:auto;
+    height:min(100%,max(62vw,39dvh));
+    background:var(--landscape) center bottom / 100% 100% no-repeat;
+    -webkit-mask-image:linear-gradient(transparent,#000 72%);
+    mask-image:linear-gradient(transparent,#000 72%);
+  }
+  :root[data-theme=fire] body.home::after {filter:sepia(.86) hue-rotate(332deg) saturate(1.45)}
+}
+
+@media (max-width:420px) {
+  .controls {padding-inline:6px;gap:2px}
+  .controls .tool {padding-inline:6px;gap:3px}
+  .controls .chapter-nav {gap:2px}
+  .controls .chapter-nav [data-move] {width:30px}
+  #readBook .icon,#readChapter .icon {display:none}
+  .segments {gap:2px}
+  .segments button {font-size:12px}
+  .segments [data-value=classic] {font-size:14px}
+  .segments [data-value=old] {font-size:14px}
+  .annotation .between {flex-wrap:wrap;justify-content:flex-end}
+  .annotation .between .quiet {margin-right:auto}
+}
+
+@media (max-width:759px) and (max-height:610px) {
+  :root {--nav:48px}
+  #cover {padding-block:8px max(18px,var(--safe-bottom))}
+  .front .star {height:32px;margin-bottom:6px}
+  .choose {margin-top:11px}
+  .chips {margin-top:9px;gap:6px}
+  .chip {min-height:36px}
+  #start,#resume {min-height:40px;padding-block:8px;margin-top:13px}
+  .noting #spread {--head:42px}
+}
+
+@media (max-width:759px) and (orientation:landscape) {
+  :root {--bar:52px;--nav:48px}
+  #bar {gap:5px;padding-inline:8px}
+  .tools button {min-width:clamp(32px,7.7vw,40px)}
+  .front .star {display:none}
+  #choices {display:flex;width:min(100%,675px)}
+  #choices .chip {padding-inline:9px;font-size:13px}
+  #notePane {--inset:8px}
+  .noting .pager button {width:27px}
+  .noting .end button {font-size:16px}
+  @container (max-width:230px) {
+    #notePane header {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0;flex:none}
+    .note-tools {grid-area:2/1/3/-1;justify-content:space-around;padding:0;border:0}
+    #notePane .note-actions {flex-wrap:wrap}
+    #notePane footer>div:first-child,#chapterAlert {align-items:start;flex-direction:column}
+    #chapterStatus {text-align:left}
+  }
+}
+
+@media (max-width:450px) and (orientation:landscape) {
+  #searchForm {padding-inline:6px;gap:4px}
+  #searchForm>.icon {width:16px}
+  #query {text-overflow:ellipsis}
+  .noting .translation-name {flex-direction:column;gap:0;text-align:center}
+  .noting .translation-name span {width:100%}
+  .noting .translation-name small {padding:0;border:0}
+}

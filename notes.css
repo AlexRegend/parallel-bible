@@ -1,0 +1,96 @@
+/* Chapter notes sit beside the passage. Only the two pages scroll. */
+.tools #chapterNotes{padding:0 10px}
+#chapterNotes[aria-expanded=true]{color:var(--accent);background:var(--tint);box-shadow:inset 0 0 0 1px var(--stroke)}
+:root[data-theme=paper] #chapterNotes[aria-expanded=true]{background:#fffae9aa;box-shadow:inset 0 0 0 1px var(--rule)}
+#spread{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.noting #spread{grid-template-columns:repeat(2,minmax(0,1fr));--head:57px;--inset:clamp(18px,2.5vw,46px)}
+.noting #reading{overflow-x:hidden;overscroll-behavior-x:none}
+.noting #text[data-count]{min-width:0;max-width:none;padding:0 var(--inset) 40px}
+.noting .cell{padding-inline:clamp(7px,1vw,20px);line-height:var(--lead)}
+.noting .cell[lang=he]{line-height:max(1.78,var(--lead))}
+.noting .labels:before{inset:0 calc(-1 * var(--inset))}
+.noting .flag{width:min(26px,var(--inset));right:calc(-1 * min(26px,var(--inset)))}
+.noting .flag .icon{width:16px}
+.noting .end{gap:10px;justify-content:space-evenly}
+.noting .end button{padding-inline:0;font-size:18px}
+.noting .end .star{width:66px;flex-shrink:1}
+.pager{display:flex;justify-content:center;align-items:center;gap:clamp(8px,2.3vw,34px);height:var(--head);min-height:0}
+.pager button,#closeChapter{width:32px;height:32px;flex-shrink:0;border-radius:50%;color:var(--accent)}
+.pager button .icon{width:18px;height:18px}
+.pager button:disabled{opacity:.25}
+.translation-name{min-width:0;display:flex;align-items:center;gap:13px;color:var(--accent);font-size:15px;font-weight:500;letter-spacing:.01em}
+.translation-name span,#chapterTitle{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.translation-name small{font-size:12px;font-weight:400;letter-spacing:.04em;color:var(--soft);border-left:1px solid var(--rule);padding-left:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+
+#notePane{min-width:0;display:flex;flex-direction:column;border-left:1px solid var(--rule);background:var(--panel);padding-inline:var(--inset)}
+#notePane header,#notePane footer,.note-tools,#chapterPath,#chapterAlert{display:flex;align-items:center}
+#notePane header{min-height:var(--head);gap:14px;border-bottom:1px solid var(--rule)}
+#chapterTitle{flex:1;min-width:0;color:var(--ink);letter-spacing:-.02em;font:normal 24px/1.2 var(--serif)}
+#closeChapter{color:var(--soft);margin-right:-5px}
+.note-tools{gap:2px;border-right:1px solid var(--rule);padding-right:14px}
+.note-tools button{width:32px;height:30px;font:18px/1 Georgia,serif;color:var(--soft)}
+.note-tools button:hover,#closeChapter:hover{color:var(--accent)}
+.note-tools .icon{width:18px;height:18px}
+#chapterText{display:block;flex:1;min-height:0;width:100%;border:0;padding:calc(.8 * var(--size)) 1px 32px;resize:none;overflow:auto;overscroll-behavior:contain;color:var(--text);caret-color:var(--accent);font:var(--size)/var(--lead) var(--body);letter-spacing:normal;tab-size:4;scrollbar-color:var(--rule) transparent}
+#chapterText::placeholder{opacity:.68;font-style:italic}
+#notePane footer{min-height:76px;border-top:1px solid var(--rule);justify-content:space-between;gap:8px}
+#chapterPath{color:var(--accent);font-size:13px;gap:7px}
+#chapterPath .icon{width:16px;height:16px}
+#chapterPath span{color:var(--soft)}
+#chapterStatus{display:block;font-size:12px;color:var(--soft);margin-top:3px}
+#saveChapter{padding:10px 16px;font-size:14px;gap:14px;flex-shrink:0}
+#saveChapter:disabled{box-shadow:none;opacity:.56}
+#saveChapter kbd{font:12px var(--ui);opacity:.75}
+#chapterAlert{justify-content:space-between;gap:10px;background:var(--tint);border:1px solid var(--stroke);border-radius:8px;padding:6px 8px 6px 14px;margin-top:12px;font-size:14px}
+#chapterAlert button{flex-shrink:0}
+.conflict pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:19vh;overflow:auto;font:17px/1.5 var(--body);margin:0;background:var(--hover);border:1px solid var(--rule);padding:10px;border-radius:8px}
+.conflict .actions{justify-content:space-between;margin-bottom:0}
+.noting.focus #exitFocus{left:7px;right:auto}
+@media(max-width:1020px){
+  .tools #chapterNotes span{display:none}
+}
+@media(max-width:925px){
+  .tools #chapterNotes{padding:0}
+  #bar{grid-template-columns:auto minmax(215px,1fr) auto}
+  #finder{justify-self:center;max-width:360px}
+  .note-tools{gap:0;padding-right:6px}
+  .note-tools button{width:27px}
+  #notePane header{gap:7px}
+  .translation-name{font-size:14px;gap:8px}
+  .translation-name small{padding-left:8px}
+  #chapterTitle{font-size:21px}
+  #chapterPath{font-size:12px}
+  #saveChapter{padding:9px 13px}
+  #saveChapter kbd{display:none}
+}
+@media(max-width:780px){
+  .note-tools [data-format=heading],.note-tools [data-format=quote]{display:none}
+  .noting .end .star{display:none}
+}
+@media(max-height:700px){
+  .noting #spread{--head:48px}
+  #notePane footer{min-height:62px}
+}
+
+/* Web storage controls */
+#notePane footer>div:first-child{min-width:0}
+#chapterPath{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note-actions{display:flex;align-items:center;gap:7px;flex-shrink:0}
+#noteFolder,#downloadChapter{min-height:36px}
+#downloadChapter{margin-right:5px}
+.storage-link{margin-top:12px}
+.storage-active,.storage-example{display:flex;align-items:center;gap:10px;color:var(--accent);overflow-wrap:anywhere}
+.storage-active{margin-bottom:16px;font-size:16px}
+.storage-active .icon,.storage-example .icon{width:18px;height:18px;flex:none}
+.storage-example{background:var(--hover);border-radius:10px;color:var(--text);padding:11px 13px;margin:13px 0 18px}
+.storage .actions{gap:8px}
+.storage .primary{padding:10px 15px;font-size:15px}
+.storage .primary .icon{width:18px;height:18px}
+.storage-privacy{border-top:1px solid var(--rule);padding-top:15px;margin-top:18px;font-size:13px}
+.storage [role=alert]:not(:empty){color:var(--accent);margin-bottom:12px}
+@media(max-width:1080px){
+  .note-actions{gap:2px}
+  #saveChapter kbd{display:none}
+  #downloadChapter{margin-right:2px}
+  #notePane footer{flex-wrap:wrap;row-gap:4px;padding:9px 0}
+}

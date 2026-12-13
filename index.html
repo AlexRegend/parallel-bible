@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; style-src 'self' 'unsafe-inline'; object-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="description" content="Параллельное чтение Библии, поиск по ссылке и по тексту, закладки и заметки к главам в Markdown.">
+  <title>Параллельная Библия</title>
+  <link rel="stylesheet" href="reader.css">
+  <link rel="stylesheet" href="notes.css">
+  <link rel="stylesheet" href="responsive.css">
+  <script defer src="catalog.js"></script>
+  <script defer src="references.js"></script>
+  <script defer src="search.js"></script>
+  <script defer src="storage.js"></script>
+  <script defer src="notes.js"></script>
+  <script defer src="reader.js"></script>
+  <script defer src="lookup.js"></script>
+</head>
+<body class="home">
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-book" viewBox="0 0 40 36">
+    <path d="M20 31C15 27 10 26 2 26V10M20 31c5-4 10-5 18-5V10M20 27c-4-3-8-5-14-5V7q7 1 11 5m3 15q5-5 14-5V7q-7 1-11 5M20 27V15"/>
+    <path d="M20 .1q.8 6 5 6.6-4.2.6-5 6.7-.8-6.1-5-6.7 4.2-.6 5-6.6" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 21V4a1.5 1.5 0 0 1 1.5-1.5h9A1.5 1.5 0 0 1 18 4v17l-6-4-6 4Z"/></symbol>
+  <symbol id="i-journal" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 3v18M12 8h5m-5 4h3"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12"/><path d="M3.5 6h.1m-.1 6h.1m-.1 6h.1" stroke-width="3"/></symbol>
+  <symbol id="i-quote" viewBox="0 0 24 24"><path d="M4 5v14M9 7h11M9 12h8M9 17h11"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3.5v.3"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1m0-15.6-2.1 2.1M6.3 17.7l-2.1 2.1"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 14.2A9.3 9.3 0 0 1 9.8 3.1a9.1 9.1 0 1 0 11.1 11.1Z"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M2 12h20m-7-7 7 7-7 7"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+  <symbol id="i-add" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="i-columns" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M9 4v16m6-16v16"/></symbol>
+  <symbol id="i-focus" viewBox="0 0 24 24"><path d="M3 9V4a1 1 0 0 1 1-1h5m6 0h5a1 1 0 0 1 1 1v5m0 6v5a1 1 0 0 1-1 1h-5m-6 0H4a1 1 0 0 1-1-1v-5"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 24 24"><path d="M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3"/></symbol>
+  <symbol id="i-drag" viewBox="0 0 24 24" stroke-width="3"><path d="M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M2.5 7V5a1.5 1.5 0 0 1 1.5-1.5h5l2.5 3H20a1.5 1.5 0 0 1 1.5 1.5v10a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2V7Zm0 3h19"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-4"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M13 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8m-11 4 1-4 9-9 3 3-9 9-4 1ZM17 4l3 3"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 4v6h6M3.4 10A9 9 0 1 1 4 16M12 7v5l3 2"/></symbol>
+  <symbol id="i-return" viewBox="0 0 24 24"><path d="M20 5v8a1 1 0 0 1-1 1H4m5-5-5 5 5 5"/></symbol>
+</svg>
+<header id="bar">
+  <button id="home" title="К выбору книги и переводов"><svg class="icon"><use href="#i-book"/></svg><span>Параллельная Библия</span></button>
+  <div id="finder">
+    <form id="searchForm" role="search">
+      <svg class="icon"><use href="#i-search"/></svg>
+      <input type="text" id="query" spellcheck="false" autocomplete="off" placeholder="Быт 30:30 или слово" aria-label="Поиск по ссылке или тексту" maxlength="160">
+      <kbd>⌘ K</kbd>
+      <button id="clear" type="button" aria-label="Очистить поиск" hidden><svg class="icon"><use href="#i-close"/></svg></button>
+    </form>
+    <section id="suggest" class="panel" hidden aria-label="Результаты поиска">
+      <div class="scope"><select id="edition" aria-label="Издание для поиска"></select><select id="scope" aria-label="Область поиска"></select></div>
+      <div id="matches"></div>
+    </section>
+  </div>
+  <div class="tools">
+    <button id="saved" title="Закладки и заметки" aria-label="Закладки и заметки"><svg class="icon"><use href="#i-bookmark"/></svg><span>Закладки</span></button>
+    <button id="chapterNotes" title="Заметки к главе" aria-label="Заметки к главе" aria-controls="notePane" aria-expanded="false"><svg class="icon"><use href="#i-journal"/></svg><span>Заметки</span></button>
+    <i></i>
+    <button id="themeToggle" aria-label="Включить светлую тему"></button>
+    <button id="appearance" aria-label="Настройки чтения" title="Настройки чтения">Аа</button>
+    <button id="info" title="Об изданиях и управлении" aria-label="Об изданиях и управлении"><svg class="icon"><use href="#i-info"/></svg></button>
+  </div>
+</header>
+<main id="cover" aria-label="Выбор места и переводов">
+  <div class="front">
+    <span class="star" aria-hidden="true"></span>
+    <div id="testament" class="overline"></div>
+    <h1><button id="book"><span></span><svg class="icon"><use href="#i-down"/></svg></button></h1>
+    <div class="chapter-nav">
+      <button data-move="-1" aria-label="Предыдущая глава"><svg class="icon"><use href="#i-prev"/></svg></button>
+      <button id="chapter"><span></span><svg class="icon"><use href="#i-down"/></svg></button>
+      <button data-move="1" aria-label="Следующая глава"><svg class="icon"><use href="#i-next"/></svg></button>
+    </div>
+    <section class="choose">
+      <h2 class="divider">Выберите переводы</h2>
+      <div id="choices" class="chips"></div>
+      <button class="primary" id="start" disabled>Читать<svg class="icon"><use href="#i-arrow"/></svg></button>
+      <button id="resume" class="primary" hidden></button>
+    </section>
+  </div>
+</main>
+<main id="reader" hidden>
+  <div class="controls">
+    <button id="versions" class="tool"><svg class="icon"><use href="#i-columns"/></svg><span>Переводы</span><b></b></button>
+    <div class="chapter-nav">
+      <button data-move="-1" aria-label="Предыдущая глава"><svg class="icon"><use href="#i-prev"/></svg></button>
+      <button id="readBook"><span></span><svg class="icon"><use href="#i-down"/></svg></button>
+      <em>·</em>
+      <button id="readChapter"><span></span><svg class="icon"><use href="#i-down"/></svg></button>
+      <button data-move="1" aria-label="Следующая глава"><svg class="icon"><use href="#i-next"/></svg></button>
+    </div>
+    <button id="focus" class="tool" title="Режим фокуса (F)"><svg class="icon"><use href="#i-focus"/></svg><span>Фокус</span></button>
+  </div>
+  <div id="progress"></div>
+  <div id="spread">
+    <section id="reading" tabindex="0" aria-label="Тексты переводов">
+      <div id="text"></div>
+    </section>
+    <aside id="notePane" hidden aria-labelledby="chapterTitle">
+      <header>
+        <h2 id="chapterTitle"></h2>
+        <div class="note-tools" role="group" aria-label="Форматирование Markdown">
+          <button data-format="heading" title="Заголовок" aria-label="Заголовок">H</button>
+          <button data-format="bold" title="Полужирный (⌘B)" aria-label="Полужирный"><b>B</b></button>
+          <button data-format="italic" title="Курсив (⌘I)" aria-label="Курсив"><i>I</i></button>
+          <button data-format="list" title="Список" aria-label="Список"><svg class="icon"><use href="#i-list"/></svg></button>
+          <button data-format="quote" title="Цитата" aria-label="Цитата"><svg class="icon"><use href="#i-quote"/></svg></button>
+        </div>
+        <button id="closeChapter" title="Закрыть заметку (Esc)" aria-label="Закрыть заметку"><svg class="icon"><use href="#i-close"/></svg></button>
+      </header>
+      <div id="chapterAlert" hidden>
+        <span role="alert"></span><button class="quiet"></button>
+      </div>
+      <textarea id="chapterText" aria-label="Текст заметки к главе" placeholder="Заметка к главе…" disabled spellcheck="true" dir="auto" autocapitalize="sentences"></textarea>
+      <footer>
+        <div>
+          <div id="chapterPath">В браузере</div>
+          <span id="chapterStatus" role="status"></span>
+        </div>
+        <div class="note-actions">
+          <button id="noteFolder" class="quiet" title="Выбрать папку для заметок" aria-haspopup="dialog"><svg class="icon"><use href="#i-folder"/></svg>Папка</button>
+          <button id="downloadChapter" class="quiet" title="Скачать Markdown" aria-label="Скачать Markdown" disabled><svg class="icon"><use href="#i-download"/></svg></button>
+          <button id="saveChapter" class="primary" title="Сохранить заметку" disabled>Сохранить<kbd>⌘ S</kbd></button>
+        </div>
+      </footer>
+    </aside>
+  </div>
+  <button id="exitFocus" aria-label="Выйти из фокуса" title="Выйти из фокуса (Esc)"><svg class="icon"><use href="#i-exit"/></svg></button>
+</main>
+<dialog id="sheet" class="panel" aria-labelledby="dialogTitle">
+  <header><h2 id="dialogTitle"></h2><button id="dismiss" aria-label="Закрыть"><svg class="icon"><use href="#i-close"/></svg></button></header>
+  <div id="body"></div>
+</dialog>
+<div role="status" id="toast" hidden></div>
+</body>
+</html>
