@@ -1,8 +1,8 @@
 @font-face{font-family:"Noto Sans Hebrew";src:url("NotoSansHebrew.ttf");font-weight:100 900;font-display:swap}
 :root{
   color-scheme:dark;
-  --landscape:url(nocturne.png);
-  --reader-landscape:url(reader-night.png);
+  --landscape:var(--night-cover,linear-gradient(#08101e,#122541));
+  --reader-landscape:var(--night-heading,linear-gradient(#08101e,#122541));
   --panorama:linear-gradient(180deg,#07101e80,transparent 83%),radial-gradient(ellipse 32% 35% at 50% 68%,#071429a6,transparent);
   --base:#0e1928;--panel:#162334;--ink:#f1eadb;--text:#e1dacd;--soft:#b4bbc5;
   --accent:#ebc588;--brass:#ca9e68;--rule:rgba(220,208,181,.16);--thin:rgba(224,209,178,.10);
@@ -19,6 +19,42 @@ body{display:flex;flex-direction:column;height:100vh;overflow:hidden;isolation:i
 body::before,body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
 body::before{background:var(--landscape) center bottom / 100% 100% no-repeat}
 body::after{background:linear-gradient(180deg,rgba(9,15,25,.4),transparent 24%,transparent 83%,rgba(6,12,18,.1))}
+
+/* The opening ornament lives in the HTML, so it can move before the paintings arrive. */
+#launch{
+  position:fixed;inset:0;z-index:100;display:grid;place-items:center;isolation:isolate;
+  background:radial-gradient(ellipse at 50% 48%,#122b49 0%,#0a192e 46%,#070f1d 96%);
+}
+#launch::before,#launch::after{content:"";position:absolute;z-index:-1;pointer-events:none}
+#launch::before{
+  width:min(90vw,540px);aspect-ratio:1;
+  background:radial-gradient(closest-side,#ffcb7230,rgba(231,170,84,.07) 28%,transparent 70%);
+  animation:starlight 2.6s ease-in-out infinite alternate;
+}
+#launch::after{
+  width:2px;height:2px;border-radius:50%;color:#ffdb9a99;
+  box-shadow:-31vw -21vh 1px,-19vw 12vh 0,-42vw 3vh 1px,-10vw -31vh 0,
+    28vw -13vh 0,36vw 19vh 1px,16vw 31vh 0,42vw -35vh 1px,-32vw 36vh 0;
+}
+#launch svg{display:block;width:min(68vw,70vh,clamp(250px,24vw,344px));height:auto;overflow:visible}
+#launch .tracery{animation:trace 780ms ease-out both}
+#launch .compass,#launch .orbit,#launch .ember{transform-origin:100px 47px}
+#launch .compass{animation:align-star 840ms cubic-bezier(.2,.72,.24,1) both}
+#launch .orbit{animation:revolve 2.8s linear infinite}
+#launch .ember{filter:drop-shadow(0 0 3px #ffcd76);animation:starlight 1.3s ease-in-out infinite alternate}
+#launch ~ #cover .star{opacity:0}
+#launch.arriving ~ #cover .star{opacity:1;transition:opacity .16s .24s}
+@keyframes trace{
+  from{stroke-dasharray:160;stroke-dashoffset:160;opacity:0}
+  to{stroke-dasharray:160;stroke-dashoffset:0;opacity:1}
+}
+@keyframes align-star{
+  from{transform:scale(.38) rotate(-65deg);opacity:0}
+  to{transform:scale(1) rotate(0);opacity:1}
+}
+@keyframes revolve{to{transform:rotate(360deg)}}
+@keyframes starlight{from{opacity:.55;transform:scale(.8)}to{opacity:1;transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){#launch::before{animation:none}}
 
 ::selection{background:#dfb57660}
 a{color:var(--accent);text-underline-offset:.2em}
@@ -261,8 +297,8 @@ body:not(.home):not(.focus) #reader::before{content:""}
 /* Daylight on the cover and heading, warm paper beneath the text. */
 :root[data-theme=paper]{
   color-scheme:light;
-  --landscape:url(daylight.png);
-  --reader-landscape:url(reader-day.png);
+  --landscape:var(--day-cover,linear-gradient(#9bc6e8,#f6efd9));
+  --reader-landscape:var(--day-heading,linear-gradient(#9bc6e8,#f6efd9));
   --panorama:linear-gradient(#faf2deaa,#fff4d942 55%,#faedcc11),radial-gradient(ellipse 36% 54% at 50% 68%,#fff8e6b3,transparent);
   --base:#f6efd9;--panel:#fbf5e5;--ink:#2e2b23;--text:#393125;--soft:#695c4c;
   --accent:#81501f;--brass:#97632c;--rule:#7051283d;--thin:#70512825;

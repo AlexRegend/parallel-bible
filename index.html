@@ -7,7 +7,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; style-src 'self' 'unsafe-inline'; object-src 'none'; form-action 'none'; base-uri 'none'">
   <meta name="description" content="Параллельное чтение Библии, поиск по ссылке и по тексту, закладки и заметки к главам в Markdown.">
   <title>Параллельная Библия</title>
-  <link rel="stylesheet" href="reader.css?v=3">
+  <link rel="stylesheet" href="reader.css?v=4">
   <link rel="stylesheet" href="notes.css">
   <link rel="stylesheet" href="responsive.css?v=3">
   <script defer src="catalog.js"></script>
@@ -15,10 +15,43 @@
   <script defer src="search.js"></script>
   <script defer src="storage.js"></script>
   <script defer src="notes.js?v=3"></script>
-  <script defer src="reader.js?v=2"></script>
+  <script defer src="reader.js?v=3"></script>
   <script defer src="lookup.js?v=2"></script>
 </head>
 <body class="home">
+<div id="launch" role="status" aria-label="Загрузка">
+  <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 92" fill="none" stroke="#e9be7b" stroke-width=".8">
+    <defs>
+      <linearGradient id="brass" x2=".25" y2="1"><stop stop-color="#dfa86b"/><stop offset=".51" stop-color="#ffe1a7"/><stop offset="1" stop-color="#c89459"/></linearGradient>
+      <g id="wing" class="tracery">
+        <path d="M3 47h9m12 0h38M41 47a59 59 0 0 1 31-33m-57 33 3-3 3 3-3 3z"/>
+        <path d="M29 47C49 29 65 18 100 18M53 47a47 47 0 0 1 94 0" opacity=".54"/>
+        <path d="M61 51a40 40 0 0 0 26 33" opacity=".68"/>
+        <g fill="#f6d096" stroke="none"><circle cx="33" cy="30" r="1"/><circle cx="61" cy="14" r="1.2"/><circle cx="52" cy="53" r="1.1"/><circle cx="79" cy="73" r="1"/><path d="M55 24q.5 4.5 4 5-3.5.5-4 5-.5-4.5-4-5 3.5-.5 4-5"/></g>
+      </g>
+      <g id="ray"><path d="M100 47 96 42l4-35 4 35z" fill="url(#brass)" stroke="none"/><path d="M100 47V14l3 28z" fill="#80623e" stroke="none"/><path d="m100 47 8-23m-8 23-8-23" opacity=".9"/></g>
+    </defs>
+    <use href="#wing"/><use href="#wing" transform="translate(200 0) scale(-1 1)"/>
+    <circle cx="100" cy="47" r="30" opacity=".82"/><circle cx="100" cy="47" r="33" stroke-dasharray="1 4" opacity=".65"/>
+    <g class="orbit">
+      <circle cx="100" cy="47" r="33" stroke-dasharray="16 200" stroke="#ffdc95" stroke-linecap="round"/>
+      <circle cx="129.2" cy="62.4" r="1.35" fill="#fff3c8" stroke="none"/>
+    </g>
+    <g class="compass">
+      <path d="m78 25 22 16 22-16-16 22 16 22-22-16-22 16 16-22z" fill="#e7b977" stroke="none"/>
+      <use href="#ray"/><use href="#ray" transform="rotate(90 100 47)"/><use href="#ray" transform="rotate(180 100 47)"/><use href="#ray" transform="rotate(270 100 47)"/>
+    </g>
+    <circle class="ember" cx="100" cy="47" r="3" stroke="none" fill="#ffeabf"/>
+  </svg>
+</div>
+<!-- Start both themes during HTML parsing. Keep these images for instant switches. -->
+<div id="artwork" hidden>
+  <img src="nocturne.png" data-scene="night-cover" alt="">
+  <img src="daylight.png" data-scene="day-cover" alt="">
+  <img src="reader-night.png" data-scene="night-heading" alt="">
+  <img src="reader-day.png" data-scene="day-heading" alt="">
+  <img src="star.svg" alt="">
+</div>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <symbol id="i-book" viewBox="0 0 40 36">
     <path d="M20 31C15 27 10 26 2 26V10M20 31c5-4 10-5 18-5V10M20 27c-4-3-8-5-14-5V7q7 1 11 5m3 15q5-5 14-5V7q-7 1-11 5M20 27V15"/>

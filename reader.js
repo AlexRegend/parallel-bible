@@ -385,6 +385,51 @@ window.addEventListener('popstate',()=>{if(sheet.open) sheet.close();highlight=n
 ChapterEditor.init();
 render();
 
+// Let the browser decode each painting before it can be used as a CSS background.
+async function openReader() {
+  const launch=$('launch'),root=document.documentElement;
+  const still=document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const controls=[$('bar'),$('cover'),$('reader')];
+  const blockKeys=e=>e.stopPropagation();
+  window.addEventListener('keydown',blockKeys,true);
+  for(const el of controls) el.inert=true;
+  let timeout;
+  try {
+    const paintings=Array.from($('artwork').children,async img=>{
+      await img.decode();
+      if(img.dataset.scene) root.style.setProperty('--'+img.dataset.scene,'url("'+img.src+'")');
+    });
+    // Reuse the reader's book cache, including any request from a direct verse link.
+    const book=loadBook(page.book).then(()=>document.fonts.ready);
+    const intro=!still && launch.querySelector('.compass').getAnimations()[0];
+    const ready=Promise.allSettled([...paintings,book,intro?.finished]);
+    // A stalled image should never lock the reader. Late images still appear fully decoded.
+    await Promise.race([ready,new Promise(resolve=>{timeout=setTimeout(resolve,15000);})]);
+    if(still || document.hidden) return;
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+
+    // Let the ornament settle into its place on the cover, if there is one.
+    const mark=launch.querySelector('svg');
+    const start=mark.getBoundingClientRect();
+    const end=$('cover').querySelector('.star').getBoundingClientRect();
+    const duration=end.width?440:280;
+    if(end.width) {
+      const dx=end.left+end.width/2-start.left-start.width/2;
+      const dy=end.top+end.height/2-start.top-start.height/2;
+      mark.animate([{transform:'none'},{transform:`translate(${dx}px,${dy}px) scale(${end.width/start.width})`}],
+        {duration,easing:'cubic-bezier(.22,.7,.25,1)',fill:'both'});
+    }
+    launch.classList.add('arriving');
+    await launch.animate([{opacity:1},{opacity:0}],{duration,easing:'ease-in'}).finished;
+  } finally {
+    clearTimeout(timeout);
+    launch.remove();
+    for(const el of controls) el.inert=false;
+    window.removeEventListener('keydown',blockKeys,true);
+  }
+}
+window.addEventListener('DOMContentLoaded',openReader,{once:true});
+
 function modal(name,kind) {
   $('dialogTitle').textContent=name;
   $('body').replaceChildren();
