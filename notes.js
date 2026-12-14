@@ -3,6 +3,7 @@
 // Keep the full set of editions in page/history, even in single-edition view.
 const ChapterEditor=(()=>{
   const phone=matchMedia('(max-width: 759px), (max-width: 1024px) and (max-height: 500px)');
+  let width=innerWidth,wasPhone=phone.matches;
   let open=false,edition=null,previousLeft=0,current=null,editor,slide,missingAnchor,touch;
   const pending=new Map(),unsaved=new Map();
   const paged=()=>open || phone.matches;
@@ -34,17 +35,30 @@ const ChapterEditor=(()=>{
     if(open && (current?.book!==page.book || current.chapter!==page.c)) load();
   }
   function resize() {
+    const modeChanged=wasPhone!==phone.matches;
+    if(!modeChanged && width===innerWidth) return;
+    width=innerWidth;
+    wasPhone=phone.matches;
     touch=null;
-    if(!page.selected.length) return;
-    const anchor=getAnchor();
+    if(!page.selected.length || (!modeChanged && !phone.matches)) return;
+    // The new width has already reflowed the lines. Use the verse recorded
+    // before rotation instead of reading the old pixel offset in the new layout.
+    const v=last?.book===page.book && last.c===page.c?last.v:page.v;
     slide?.cancel();
-    if(phone.matches) {
-      if(!open) edition=page.active || highlight?.id || page.selected[0];
-      page.active=edition;
-      history.replaceState(null,'',address(page));
-      scrollBox.scrollLeft=0;
-    } else if(!open) edition=null;
-    repaint(anchor);
+    if(modeChanged) {
+      if(phone.matches) {
+        if(!open) edition=page.active || highlight?.id || page.selected[0];
+        page.active=edition;
+        history.replaceState(null,'',address(page));
+        scrollBox.scrollLeft=0;
+      } else if(!open) edition=null;
+      repaint(v?{v,offset:0}:null);
+    }
+    if(v && rows.length) {
+      if(v===page.v) reveal(v);
+      else restoreAnchor({v,offset:0});
+      updateProgress();
+    }
   }
   function toggle() {
     const anchor=getAnchor();
@@ -375,6 +389,7 @@ const ChapterEditor=(()=>{
       b.onclick=()=>format(b.dataset.format);
     }
     phone.addEventListener('change',resize);
+    window.addEventListener('resize',resize);
     scrollBox.addEventListener('wheel',wheel,{passive:false});
     // Decide once, on release. Scrolling, pinching and selecting text stay native.
     scrollBox.addEventListener('touchstart',e=>{
