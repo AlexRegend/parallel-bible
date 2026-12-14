@@ -75,9 +75,6 @@
   .controls .chapter-nav [data-move] {width:34px;margin:0;flex:none}
   .controls .chapter-nav em,#readChapter {flex:none}
   #readBook {max-width:none}
-  :root:is([data-theme=night],[data-theme=paper]) body:not(.home):not(.focus) #reader::before {
-    background-size:auto,auto,100% max(250px,50vw);
-  }
 
   /* One page per translation in both orientations. Vertical scrolling stays native. */
   #reading {
@@ -194,6 +191,9 @@
   #finder {grid-column:1/-1;max-width:none}
   .noting #spread {grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
   #notePane {border-left:none;border-top:1px solid var(--stroke)}
+
+  /* The original painting already fits a portrait phone's taller heading. */
+  #reader {--reader-landscape:var(--landscape)}
 
   /* Blend the complete shoreline into a taller sky on a phone. */
   body.home::before {background-size:cover}

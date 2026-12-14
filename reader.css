@@ -2,7 +2,8 @@
 :root{
   color-scheme:dark;
   --landscape:url(nocturne.png);
-  --panorama:linear-gradient(180deg,#07101ee0,#09152e68 56%,#101b2a24),radial-gradient(ellipse 33% 100% at 50% 65%,#071429b0,transparent);
+  --reader-landscape:url(reader-night.png);
+  --panorama:linear-gradient(180deg,#07101e80,transparent 83%),radial-gradient(ellipse 32% 35% at 50% 68%,#071429a6,transparent);
   --base:#0e1928;--panel:#162334;--ink:#f1eadb;--text:#e1dacd;--soft:#b4bbc5;
   --accent:#ebc588;--brass:#ca9e68;--rule:rgba(220,208,181,.16);--thin:rgba(224,209,178,.10);
   --hover:rgba(206,218,243,.075);--tint:rgba(235,185,112,.105);--stroke:rgba(232,189,122,.42);
@@ -216,10 +217,28 @@ body.credits:before,body.credits:after{display:none}
 
 /* Keep the landscape at the margins of a spread. */
 body:not(.home)::after{background:linear-gradient(180deg,#09152522 0,#101b2a24 120px,#101b2aaa 200px,#101b2af5 54%,#101b2afa 72%,#101b2ae0 100%),linear-gradient(90deg,#101b2a11,#101b2a55 15%,#101b2a55 85%,#101b2a11)}
-body:not(.home)::before{opacity:.44}
-:root:is([data-theme=night],[data-theme=paper]) body:not(.home):not(.focus) #reader:before{
-  content:"";position:fixed;inset:0 0 auto;z-index:-1;height:calc(var(--bar) + var(--nav));pointer-events:none;
-  background:var(--panorama),var(--landscape) center bottom / 100% clamp(360px,32vw,524px) no-repeat;
+body:not(.home)::before{opacity:.44;background-size:cover}
+body:not(.home)::before,body:not(.home)::after{z-index:-2}
+/* Anchor the shore. Crop only the spare sky above the panorama. */
+body:not(.home):not(.focus) #reader::before,
+body:not(.home):not(.focus) #reader::after{
+  --heading-height:calc(var(--bar) + var(--nav));
+  position:fixed;inset:0 0 auto;z-index:-1;height:var(--heading-height);pointer-events:none;
+  background:var(--panorama),var(--reader-landscape) center bottom / cover no-repeat;
+}
+body:not(.home):not(.focus) #reader::before{content:""}
+/* On very wide displays keep both ends in frame, blending over open water. */
+@media(min-width:1160px){
+  body:not(.home):not(.focus) #reader::before,
+  body:not(.home):not(.focus) #reader::after{
+    background-size:auto,auto,clamp(68%,var(--heading-height) * 10,100%) auto;
+    background-position:center,center,left bottom;
+  }
+  body:not(.home):not(.focus) #reader::after{
+    content:"";background-position:center,center,right bottom;
+    -webkit-mask-image:linear-gradient(to right,transparent 46%,black 54%);
+    mask-image:linear-gradient(to right,transparent 46%,black 54%);
+  }
 }
 .controls{position:relative}
 .controls:after{content:"";position:absolute;pointer-events:none;bottom:-6px;left:50%;width:11px;height:11px;transform:translateX(-50%) rotate(45deg);background:var(--base);border:1px solid var(--brass);z-index:2;box-shadow:inset 0 0 0 3px var(--base),inset 0 0 0 5px var(--brass)}
@@ -232,7 +251,9 @@ body:not(.home)::before{opacity:.44}
 .verse:hover{background:var(--hover)}
 .verse.selected:hover,.verse.marked:hover{background:var(--tint)}
 :root[data-theme=fire]{--base:#231c1c;--panel:#322824;--ink:#f7e4c9;--soft:#c9b5a3;--text:#efdbc2;--brass:#cb8251;--accent:#f2b670;--hover:#ecb98910}
-:root[data-theme=fire] body:before{filter:sepia(.86) hue-rotate(332deg) saturate(1.45)}
+:root[data-theme=fire] body::before,
+:root[data-theme=fire] #reader::before,
+:root[data-theme=fire] #reader::after{filter:sepia(.86) hue-rotate(332deg) saturate(1.45)}
 :root[data-theme=fire] body:after{background:linear-gradient(#1d0c1499, #21121366 76%,#35150c33)}
 :root[data-theme=fire] body:not(.home):after{background:linear-gradient(#1c1114aa,#231c1cf2 34%,#231c1cfa 78%,#231c1ce8)}
 :root[data-theme=fire] .chip:not([aria-pressed=true]){background:#261d1dcc;border-color:#fac99740}
@@ -241,7 +262,8 @@ body:not(.home)::before{opacity:.44}
 :root[data-theme=paper]{
   color-scheme:light;
   --landscape:url(daylight.png);
-  --panorama:linear-gradient(#faf2dedd,#fff4d957 55%,#faedcc44),radial-gradient(ellipse 36% 76% at 50% 68%,#fff8e6b3,transparent);
+  --reader-landscape:url(reader-day.png);
+  --panorama:linear-gradient(#faf2deaa,#fff4d942 55%,#faedcc11),radial-gradient(ellipse 36% 54% at 50% 68%,#fff8e6b3,transparent);
   --base:#f6efd9;--panel:#fbf5e5;--ink:#2e2b23;--text:#393125;--soft:#695c4c;
   --accent:#81501f;--brass:#97632c;--rule:#7051283d;--thin:#70512825;
   --hover:#86552210;--stroke:#90551f80;--tint:#c9943926;
