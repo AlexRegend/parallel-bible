@@ -2,9 +2,11 @@
 
 // Keep the full set of editions in page/history, even in single-edition view.
 const ChapterEditor=(()=>{
-  let open=false,edition=null,previousLeft=0,current=null,editor,slide;
+  const phone=matchMedia('(max-width: 759px), (max-width: 1024px) and (max-height: 500px)');
+  let open=false,edition=null,previousLeft=0,current=null,editor,slide,missingAnchor,touch;
   const pending=new Map(),unsaved=new Map();
-  const columns=()=>open?[edition]:page.selected;
+  const paged=()=>open || phone.matches;
+  const columns=()=>paged() && page.selected.length?[edition]:page.selected;
 
   function setOpen(value) {
     slide?.cancel();
@@ -12,22 +14,44 @@ const ChapterEditor=(()=>{
     document.body.classList.toggle('noting',open);
     $('notePane').hidden=!open;
     $('chapterNotes').setAttribute('aria-expanded',String(open));
-    if(!open) {current=null;edition=null;editor.value='';}
+    if(!open) {
+      current=null;editor.value='';
+      if(!phone.matches) edition=null;
+    }
   }
   function sync() {
-    if(!open) return;
     slide?.cancel();
-    if(!page.selected.length) {setOpen(false);return;}
-    if(highlight && page.selected.includes(highlight.id)) edition=highlight.id;
+    touch=missingAnchor=null;
+    if(!page.selected.length) {
+      if(open) setOpen(false);
+      edition=null;
+      return;
+    }
+    if(!paged()) return;
+    if(phone.matches) edition=page.active || page.selected[0];
+    else if(highlight && page.selected.includes(highlight.id)) edition=highlight.id;
     else if(!page.selected.includes(edition)) edition=page.selected[0];
-    if(current?.book!==page.book || current.chapter!==page.c) load();
+    if(open && (current?.book!==page.book || current.chapter!==page.c)) load();
+  }
+  function resize() {
+    touch=null;
+    if(!page.selected.length) return;
+    const anchor=getAnchor();
+    slide?.cancel();
+    if(phone.matches) {
+      if(!open) edition=page.active || highlight?.id || page.selected[0];
+      page.active=edition;
+      history.replaceState(null,'',address(page));
+      scrollBox.scrollLeft=0;
+    } else if(!open) edition=null;
+    repaint(anchor);
   }
   function toggle() {
     const anchor=getAnchor();
     if(open) {
       setOpen(false);
       repaint(anchor);
-      scrollBox.scrollLeft=previousLeft;
+      scrollBox.scrollLeft=phone.matches?0:previousLeft;
       scrollBox.focus({preventScroll:true});
       return;
     }
@@ -35,9 +59,9 @@ const ChapterEditor=(()=>{
     setOpen(true);
     if(!page.selected.length) {
       const resume=!draft.length && last?.book===page.book && last.c===page.c;
-      go({selected:preferred(),v:resume?last.v:0});
+      go({selected:preferred(),v:resume?last.v:0,active:resume && phone.matches?last.active:undefined});
     } else {
-      edition=page.selected[0];
+      if(!phone.matches) edition=page.selected[0];
       load();
       repaint(anchor);
     }
@@ -45,10 +69,17 @@ const ChapterEditor=(()=>{
   function repaint(anchor) {
     if(!rows.length) return;
     renderChapter();
+    anchor=anchor || missingAnchor;
+    missingAnchor=null;
     if(anchor) {
       // Some translations omit or combine the anchored verse.
-      const row=$('v'+anchor.v) || [...$('text').querySelectorAll('.verse')].find(r=>+r.dataset.v>anchor.v);
+      let row=$('v'+anchor.v);
+      if(!row) {
+        const verses=[...$('text').querySelectorAll('.verse')];
+        row=verses.find(r=>+r.dataset.v>anchor.v) || verses.at(-1);
+      }
       if(row) restoreAnchor({v:row.dataset.v,offset:Math.max(anchor.offset,Math.min(32,row.offsetHeight)-row.offsetHeight)});
+      else missingAnchor=anchor;
     }
     updateProgress();
   }
@@ -64,7 +95,8 @@ const ChapterEditor=(()=>{
     caption.append(name);
     if(count>1) caption.append(node('small','',(position+1)+' / '+count));
     labels.className='labels pager';
-    labels.title=count>1?'Листайте переводы двумя пальцами по горизонтали':name.textContent;
+    labels.title=count>1?(phone.matches?'Смахните влево или вправо, чтобы сменить перевод':'Листайте переводы двумя пальцами по горизонтали'):name.textContent;
+    if(count===1 && phone.matches) prev.hidden=next.hidden=true;
     labels.append(prev,caption,next);
   }
   function choose(id) {
@@ -73,8 +105,11 @@ const ChapterEditor=(()=>{
     const direction=page.selected.indexOf(id)-page.selected.indexOf(edition);
     const anchor=getAnchor();
     edition=id;
+    if(phone.matches) page.active=id;
     if(!page.selected.includes(id)) { changeColumns([...page.selected,id]);return; }
+    if(phone.matches) history.replaceState(null,'',address(page));
     repaint(anchor);
+    if(phone.matches) remember();
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
       slide=$('text').animate([{transform:'translateX('+Math.sign(direction)*12+'%)',opacity:.35},
                         {transform:'translateX(0)',opacity:1}],{duration:195,easing:'cubic-bezier(.18,.75,.25,1)'});
@@ -85,7 +120,7 @@ const ChapterEditor=(()=>{
   // A quiet interval separates trackpad gestures from inertial wheel events.
   let locked=false,dx=0,dy=0,lastWheel=0;
   function wheel(e) {
-    if(!open || sheet.open || e.ctrlKey || page.selected.length<2) return;
+    if(!paged() || sheet.open || e.ctrlKey || page.selected.length<2) return;
     const t=performance.now();
     if(t-lastWheel>210) {locked=false;dx=dy=0;}
     lastWheel=t;
@@ -339,19 +374,32 @@ const ChapterEditor=(()=>{
       b.onmousedown=e=>e.preventDefault();
       b.onclick=()=>format(b.dataset.format);
     }
+    phone.addEventListener('change',resize);
     scrollBox.addEventListener('wheel',wheel,{passive:false});
-    let touch;
+    // Decide once, on release. Scrolling, pinching and selecting text stay native.
     scrollBox.addEventListener('touchstart',e=>{
-      touch=open && e.touches.length===1?e.touches[0]:null;
+      touch=paged() && !sheet.open && page.selected.length>1 && e.touches.length===1 &&
+        !(window.visualViewport?.scale>1) && getSelection().isCollapsed?e.touches[0]:null;
+    },{passive:true});
+    scrollBox.addEventListener('touchmove',e=>{
+      if(!touch) return;
+      const p=e.touches[0];
+      if(e.touches.length!==1 || Math.abs(touch.clientY-p.clientY)>Math.max(12,Math.abs(touch.clientX-p.clientX)))
+        touch=null;
     },{passive:true});
     scrollBox.addEventListener('touchcancel',()=>{touch=null;});
     scrollBox.addEventListener('touchend',e=>{
-      if(!touch || !open || sheet.open) return;
-      const point=e.changedTouches[0];
-      const x=touch.clientX-point.clientX,y=touch.clientY-point.clientY;
+      const start=touch;
       touch=null;
-      if(Math.abs(x)>45 && Math.abs(x)>1.7*Math.abs(y)) turn(Math.sign(x));
-    },{passive:true});
+      if(!start || !paged() || sheet.open || e.touches.length || !getSelection().isCollapsed) return;
+      const point=e.changedTouches[0];
+      if(point.identifier!==start.identifier) return;
+      const x=start.clientX-point.clientX,y=start.clientY-point.clientY;
+      const threshold=Math.min(45,Math.max(32,scrollBox.clientWidth*.11));
+      if(Math.abs(x)<threshold || Math.abs(x)<=1.5*Math.abs(y)) return;
+      if(e.cancelable) e.preventDefault();
+      turn(Math.sign(x));
+    },{passive:false});
     document.addEventListener('keydown',e=>{
       if(!open || sheet.open || e.isComposing || $('finder').contains(e.target)) return;
       const mod=e.metaKey||e.ctrlKey;
@@ -362,5 +410,6 @@ const ChapterEditor=(()=>{
       e.preventDefault();e.stopImmediatePropagation();
     });
   }
-  return {init,sync,columns,pager,choose,storage,get open(){return open;}};
+  return {init,sync,columns,pager,choose,storage,get open(){return open;},
+    get paged(){return paged();},get phone(){return phone.matches;}};
 })();

@@ -97,19 +97,23 @@ function state() {
   const p=new URLSearchParams(location.hash.slice(1));
   const book=books.has(p.get('book'))?p.get('book'):'GEN';
   const chapters=books.get(book).chapters;
+  const selected=columnsOf([...p.keys()].filter(k=>p.get(k)==='1'));
+  const active=selected.includes(p.get('view'))?p.get('view'):undefined;
   return {book,c:chapters.includes(+p.get('c'))?+p.get('c'):chapters[0],
-    v:Number(p.get('v'))||0, selected:columnsOf([...p.keys()].filter(k=>p.get(k)==='1'))};
+    v:Number(p.get('v'))||0,selected,active};
 }
 function address(s) {
   const p=new URLSearchParams({book:s.book,c:s.c});
   if(s.v) p.set('v',s.v);
   for(const id of s.selected) p.set(id,'1');
+  if(s.active && s.selected.indexOf(s.active)>0) p.set('view',s.active);
   return '#'+p;
 }
 function go(fields,{replace=false,keep=false,match=null}={}) {
   if(sheet.open) sheet.close();
   if(!fields.selected && !page.selected.length && fields.v) fields.selected=preferred();
   const s={...page,...fields};
+  if(ChapterEditor.phone) s.active=match?.id || fields.id || s.active;
   if(address(s)!==location.hash) history[replace?'replaceState':'pushState'](null,'',address(s));
   highlight=match;
   render(keep);
@@ -192,7 +196,7 @@ function render(keep=false) {
     if(token!==renderId) return;
     rows=data[c];
     renderChapter();
-    scrollBox.scrollLeft=left;
+    scrollBox.scrollLeft=ChapterEditor.paged?0:left;
     if(anchor) restoreAnchor(anchor);
     else {
       scrollBox.scrollTop=0;
@@ -247,7 +251,8 @@ function remember(initial=false) {
   const visible=selected && selected.top>=scrollBox.getBoundingClientRect().top+$('labels').offsetHeight-2 && selected.top<innerHeight-24;
   const v=((initial||visible) && page.v)||anchor?.v||page.v||rows[0][0];
   const row=rows.find(a=>a[0]===v);
-  const entry=row&&firstText(row[1],v===page.v && highlight?[highlight.id,...page.selected]:page.selected);
+  const preferredId=ChapterEditor.phone?ChapterEditor.columns()[0]:v===page.v && highlight?.id;
+  const entry=row&&firstText(row[1],preferredId?[preferredId,...page.selected]:page.selected);
   if(!entry) return;
   last={...page,v,ref:reference(page.book,entry.chapter,entry.verse)};
   write('last',last);
@@ -327,7 +332,7 @@ function renderChapter() {
   const labels=node('div','labels grid');
   labels.id='labels';
   const present=editions.filter((id,i)=>rows.some(([,a])=>a[i].some(item=>item[2].trim())));
-  if(ChapterEditor.open) ChapterEditor.pager(labels);
+  if(ChapterEditor.paged) ChapterEditor.pager(labels);
   else for(const id of columns) labels.append(heading(id,!present.includes(id)));
   content.append(labels);
   if(!columns.some(id=>present.includes(id))) {
@@ -335,7 +340,7 @@ function renderChapter() {
       ?'Септуагинта содержит только Ветхий Завет.':'В выбранных изданиях нет текста этой главы.');
     const choices=node('div','chips');
     for(const id of present) {
-      const show=()=>ChapterEditor.open?ChapterEditor.choose(id):changeColumns([...page.selected,id]);
+      const show=()=>ChapterEditor.paged?ChapterEditor.choose(id):changeColumns([...page.selected,id]);
       choices.append(button(names[id],show,'chip',page.selected.includes(id)?'next':'add'));
     }
     msg.append(choices);content.append(msg);
@@ -454,7 +459,8 @@ $('versions').onclick=()=>{
     if(!books.get(page.book).ot && next.includes('lxx')) comments.push('Септуагинта содержит только Ветхий Завет.');
     if(!books.get(page.book).ot && next.includes('ru')) comments.push('В колонке Макария для Нового Завета используется Синодальный перевод.');
     if(!next.length) comments.push('Выберите хотя бы один перевод.');
-    note.textContent=comments.join(' ')||'Чтобы поменять колонки местами, перетащите заголовок одной на другую.';
+    if(ChapterEditor.phone && next.length>1) comments.push('Листайте переводы по одному. Смахните по тексту влево или вправо.');
+    note.textContent=comments.join(' ') || (ChapterEditor.phone?'Выберите несколько переводов, чтобы листать их по очереди.':'Чтобы поменять колонки местами, перетащите заголовок одной на другую.');
   }
   chips(list,next,update);
   update();
@@ -465,7 +471,7 @@ function sources() {
   const body=modal('Об изданиях','sources');
   const frame=node('iframe');
   frame.title='Сведения об изданиях';
-  const url='sources.html?theme='+encodeURIComponent(prefs.theme);
+  const url='sources.html?v=2&theme='+encodeURIComponent(prefs.theme);
   frame.src=url;
   const wrap=node('div','between');
   wrap.append(button('К описанию изданий',()=>{frame.src=url;},'quiet','prev'));

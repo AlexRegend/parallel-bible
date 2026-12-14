@@ -21,7 +21,8 @@
     scope.replaceChildren(new Option('Вся Библия','all'),new Option(books.get(page.book).name,page.book));
     const ids=columnsOf([...active,...groups.flat()]);
     edition.replaceChildren(...ids.map(id=>new Option(names[id],id)));
-    edition.value=active.find(id=>id==='ru'||id==='syn')||active[0];
+    edition.value=ChapterEditor.phone && page.selected.length ? ChapterEditor.columns()[0] :
+      active.find(id=>id==='ru'||id==='syn')||active[0];
     if(!page.selected.length && !draft.length && !last) edition.value='ru';
     if(previous && previous.book===page.book && field.value) {
       scope.value=previous.scope;
