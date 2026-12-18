@@ -17,6 +17,9 @@
   <script defer src="notes.js?v=3"></script>
   <script defer src="reader.js?v=3"></script>
   <script defer src="lookup.js?v=2"></script>
+  <link rel="stylesheet" href="study.css">
+  <script defer src="study-index.js"></script>
+  <script defer src="study.js"></script>
 </head>
 <body class="home">
 <div id="launch" role="status" aria-label="Загрузка">
@@ -100,6 +103,7 @@
   <div class="tools">
     <button id="saved" title="Закладки и заметки" aria-label="Закладки и заметки"><svg class="icon"><use href="#i-bookmark"/></svg><span>Закладки</span></button>
     <button id="chapterNotes" title="Заметки к главе" aria-label="Заметки к главе" aria-controls="notePane" aria-expanded="false"><svg class="icon"><use href="#i-journal"/></svg><span>Заметки</span></button>
+    <button id="commentary" aria-label="Толкования к стихам" aria-pressed="false"><svg class="icon"><use href="#i-quote"/></svg><span>Толкования</span></button>
     <i></i>
     <button id="themeToggle" aria-label="Включить светлую тему"></button>
     <button id="appearance" aria-label="Настройки чтения" title="Настройки чтения">Аа</button>
@@ -121,6 +125,7 @@
       <div id="choices" class="chips"></div>
       <button class="primary" id="start" disabled>Читать<svg class="icon"><use href="#i-arrow"/></svg></button>
       <button id="resume" class="primary" hidden></button>
+      <button id="studyLibrary"><svg class="icon"><use href="#i-book"/></svg>Библиотека</button>
     </section>
   </div>
 </main>

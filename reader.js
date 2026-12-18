@@ -298,16 +298,18 @@ function markHits(p,str,query) {
 }
 function makeCell(id,v,values) {
   const cell=node('div','cell');
+  cell.dataset.edition=id;
   cell.lang=language(id,page.book);
   if(cell.lang==='he') cell.dir='rtl';
-  for(const [c,n,raw,review] of values[editions.indexOf(id)]) {
+  for(const [c,n,raw,review,end=n] of values[editions.indexOf(id)]) {
     if(!raw.trim()) continue;
     const p=node('p'),a=node('a','ref',c+':'+n);
     a.dir='ltr';a.href=address({...page,v});
     a.title='Закладка, заметка и копирование';
     a.onclick=e=>{
       if(e.metaKey||e.ctrlKey) return;
-      e.preventDefault();e.stopPropagation();openVerse(v,id,c,n);
+      e.preventDefault();e.stopPropagation();
+      if(prefs.commentary) Study.commentary(id,c,n,end,values);else openVerse(v,id,c,n,end);
     };
     p.append(a);
     const str=displayText(raw,id,page.book);
@@ -320,6 +322,10 @@ function makeCell(id,v,values) {
       tag.title='Граница стиха требует сверки';
       p.append(tag);
     }
+    p.onclick=e=>{
+      if(!prefs.commentary||e.target.closest('a')||!getSelection().isCollapsed)return;
+      e.stopPropagation();Study.commentary(id,c,n,end,values);
+    };
     cell.append(p);
   }
   return cell;
@@ -535,6 +541,7 @@ function applyPrefs(save=false) {
     title($('themeToggle'),day?'Включить тёмную тему':'Включить светлую тему')
       .replaceChildren(icon(day?'moon':'sun'));
   }
+  document.documentElement.classList.toggle('copy-numbers',!!prefs.copyNumbers);
   style.setProperty('--size',prefs.size+'px');
   style.setProperty('--lead',prefs.spacing);
   style.setProperty('--body',prefs.font==='sans'?'var(--ui)':prefs.font==='old'?'var(--serif)':'Georgia,"Times New Roman",serif');
@@ -582,10 +589,15 @@ function settings() {
   function stepState(){minus.disabled=prefs.size<=15;plus.disabled=prefs.size>=32;}
   body.append(node('h3','eyebrow','Размер текста'),range);
   group('Интервал','spacing',[[1.38,'Плотный'],[1.59,'Обычный'],[1.92,'Широкий']]);
+  const option=node('label','copy-option'),toggle=node('input');
+  toggle.type='checkbox';toggle.checked=!!prefs.copyNumbers;
+  toggle.onchange=()=>{prefs.copyNumbers=toggle.checked;applyPrefs(true);};
+  option.append(toggle,'Включать номера стихов в выделение');
+  body.append(option);
   const sample=node('p','sample','И сказал Бог: да будет свет. И стал свет.');
   const footer=node('div','between');
   footer.append(button('Сбросить',()=>{
-    Object.assign(prefs,{theme:'night',size:20,spacing:1.59,font:'classic'});
+    Object.assign(prefs,{copyNumbers:false,theme:'night',size:20,spacing:1.59,font:'classic'});
     applyPrefs(true);
     settings();
   },'quiet'),button('Готово',()=>sheet.close(),'primary'));
@@ -712,3 +724,41 @@ document.addEventListener('keydown',e=>{
   if(e.key==='/' && !document.body.classList.contains('focus')) {e.preventDefault();$('query').focus();}
   if(e.key==='Enter' && !page.selected.length && e.target===document.body) $($('start').hidden?'resume':'start').click();
 });
+
+// Rows share heights for alignment. Keep a drag and its clipboard text in the starting column.
+(() => {
+  const text=$('text');
+  let active=null;
+  function activate(cell) {
+    const id=cell?.dataset.edition;
+    if(!id) return;
+    active=id;
+    for(const other of text.querySelectorAll('.cell')) other.classList.toggle('outside-selection',other.dataset.edition!==id);
+  }
+  text.addEventListener('pointerdown',event=>activate(event.target.closest('.cell')),true);
+  text.addEventListener('selectstart',event=>activate(event.target.parentElement?.closest('.cell')||event.target.closest?.('.cell')));
+  document.addEventListener('copy',event=>{
+    const selection=getSelection();
+    if(!active || !selection.rangeCount || selection.isCollapsed) return;
+    const range=selection.getRangeAt(0);
+    if(!text.contains(selection.anchorNode)) return;
+    const lines=[];
+    for(const p of text.querySelectorAll('.cell[data-edition="'+active+'"] p')) {
+      if(!range.intersectsNode(p)) continue;
+      const part=document.createRange();
+      part.selectNodeContents(p);
+      if(part.compareBoundaryPoints(Range.START_TO_START,range)<0) part.setStart(range.startContainer,range.startOffset);
+      if(part.compareBoundaryPoints(Range.END_TO_END,range)>0) part.setEnd(range.endContainer,range.endOffset);
+      const fragment=part.cloneContents();
+      fragment.querySelectorAll('.review').forEach(n=>n.remove());
+      const ref=fragment.querySelector('.ref');
+      if(ref) ref.replaceWith(prefs.copyNumbers ? ref.textContent+' ' : '');
+      const str=fragment.textContent.trim();
+      if(str) lines.push(str);
+    }
+    if(event.clipboardData) {
+      event.preventDefault();
+      event.clipboardData.setData('text/plain',lines.join('\n'));
+    }
+  });
+})();

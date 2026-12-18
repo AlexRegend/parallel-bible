@@ -398,3 +398,8 @@ body:not(.home):not(.focus) #reader::before{content:""}
 }
 @media(max-height:540px){.front .star{display:none}#cover{padding:12px 12px 52px}.choose{margin-top:14px}#start{margin-top:16px}:root{--nav:55px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.copy-option{display:flex;align-items:center;gap:.65em;margin:1.2em 0;cursor:pointer}
+.copy-option input{accent-color:var(--accent)}
+.cell.outside-selection,.cell.outside-selection *,.cell .review,:root:not(.copy-numbers) .cell .ref{-webkit-user-select:none;user-select:none}
+.cell.outside-selection ::selection,.cell.outside-selection::selection{background:transparent}
